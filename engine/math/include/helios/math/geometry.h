@@ -294,6 +294,10 @@ template <FloatingPoint T>
 template <FloatingPoint T>
 [[nodiscard]] constexpr TVec3<T> closestPointOnTriangle(const TVec3<T>& a, const TVec3<T>& b,
                                                         const TVec3<T>& c, const TVec3<T>& p) noexcept {
+    // A repeated vertex collapses the triangle to a segment. Resolve it before
+    // the edge-region divisions, whose denominator can be zero on a collapsed edge.
+    if (a == b) return closestPointOnSegment(a, c, p);
+    if (a == c || b == c) return closestPointOnSegment(a, b, p);
     const TVec3<T> ab = b - a, ac = c - a, ap = p - a;
     const T d1 = dot(ab, ap), d2 = dot(ac, ap);
     if (d1 <= T(0) && d2 <= T(0)) return a;

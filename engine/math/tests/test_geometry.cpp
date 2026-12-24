@@ -124,6 +124,20 @@ TEST_CASE("geometry: closest points match brute force") {
     CHECK(triangleNormal(DVec3(0.0), DVec3(1.0, 0.0, 0.0), DVec3(0.0, 1.0, 0.0)) == DVec3(0.0, 0.0, 1.0));
 }
 
+TEST_CASE_TEMPLATE("geometry: closest point on triangles with coincident vertices", T, f32, f64) {
+    const TVec3<T> a{T(0), T(0), T(0)}, b{T(2), T(0), T(0)};
+    const TVec3<T> p{T(1), T(1), T(0)}, expected{T(1), T(0), T(0)};
+    CHECK(closestPointOnTriangle(a, a, b, p) == expected);
+    CHECK(closestPointOnTriangle(a, b, a, p) == expected);
+    CHECK(closestPointOnTriangle(b, a, a, p) == expected);
+    CHECK(closestPointOnTriangle(b, b, a, p) == expected);
+    CHECK(closestPointOnTriangle(b, a, b, p) == expected);
+    CHECK(closestPointOnTriangle(a, b, b, p) == expected);
+    CHECK(closestPointOnTriangle(a, a, a, p) == a);
+    CHECK(closestPointOnTriangle(a, a, b, TVec3<T>{T(-1), T(1), T(0)}) == a);
+    CHECK(closestPointOnTriangle(a, a, b, TVec3<T>{T(3), T(1), T(0)}) == b);
+}
+
 TEST_CASE("geometry: ray vs AABB") {
     const AABB box{{-1.0f, -1.0f, -1.0f}, {1.0f, 1.0f, 1.0f}};
     f32 t0 = 0.0f, t1 = 0.0f;
